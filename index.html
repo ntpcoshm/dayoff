@@ -23,10 +23,12 @@
     h2 { margin: 0 0 8px 0; font-size: 18px; color: var(--primary); }
     .user-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 14px; }
     .annual-bar { margin-top: 8px; padding: 8px 10px; background: #e3f2fd; color: #0d47a1; border-radius: 8px; font-size: 13px; font-weight: bold; }
+    .acting-banner { margin-top: 8px; padding: 8px 10px; background: var(--warn-light); color: var(--warn); border: 1px solid #ffb74d; border-radius: 8px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: bold; }
     .badge-green { background: var(--primary-light); color: var(--primary); }
     .badge-orange { background: var(--warn-light); color: var(--warn); }
     .badge-red { background: var(--danger-light); color: var(--danger); }
+    .badge-blue { background: #e3f2fd; color: #0d47a1; }
 
     .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
     .tab-btn { flex: 1; padding: 10px 6px; border: none; border-radius: 8px; background: #e0e0e0; font-weight: bold; font-size: 14px; cursor: pointer; }
@@ -62,12 +64,14 @@
     .btn-submit { width: 100%; padding: 12px; border: none; border-radius: 10px; background: var(--primary); color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; }
     .btn-submit:disabled { background: #bdbdbd; cursor: not-allowed; }
     .btn-cancel { padding: 6px 10px; border: none; border-radius: 6px; background: var(--danger); color: #fff; font-size: 12px; cursor: pointer; }
+    .btn-small { padding: 5px 10px; border: none; border-radius: 6px; background: var(--warn); color: #fff; font-size: 12px; font-weight: bold; cursor: pointer; }
     .btn-approve { padding: 8px 12px; border: none; border-radius: 6px; background: var(--primary); color: #fff; font-size: 13px; font-weight: bold; cursor: pointer; }
     .btn-reject { padding: 8px 12px; border: none; border-radius: 6px; background: var(--danger); color: #fff; font-size: 13px; font-weight: bold; cursor: pointer; }
 
     .leave-item { border-bottom: 1px solid #eee; padding: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .leave-item:last-child { border-bottom: none; }
     .special-card { border: 1px solid #e0e0e0; border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fafafa; }
+    .quota-pill { margin-top: 6px; padding: 6px 8px; background: #e3f2fd; color: #0d47a1; border-radius: 6px; font-size: 12px; font-weight: bold; }
     .special-actions { display: flex; gap: 8px; margin-top: 10px; }
     .hidden { display: none !important; }
     .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; margin-top: 8px; color: #555; }
@@ -90,16 +94,17 @@
     </div>
     <div class="form-group">
       <label>所屬班別 *</label>
-      <select id="bindShiftGroup" onchange="onBindShiftGroupChange()">
+      <select id="bindShift" onchange="onBindShiftChange()">
         <option value="">-- 請選擇所屬班別 --</option>
-        <option value="日班|掃街班">日班 - 掃街班</option>
-        <option value="日班|定點收運">日班 - 定點收運</option>
-        <option value="日班|機動">日班 - 機動</option>
-        <option value="日班|資收班">日班 - 資收班</option>
-        <option value="夜班|清運班">夜班 - 清運班</option>
-        <option value="夜班|廚餘班">夜班 - 廚餘班</option>
-        <option value="管理|人事">管理 - 人事</option>
-        <option value="管理|領班">管理 - 領班</option>
+        <option value="掃街班">掃街班</option>
+        <option value="定點收運">定點收運</option>
+        <option value="機動">機動</option>
+        <option value="資收班">資收班</option>
+        <option value="清運班">清運班</option>
+        <option value="廚餘班">廚餘班</option>
+        <option value="大夜班">大夜班</option>
+        <option value="人事">人事</option>
+        <option value="領班">領班</option>
       </select>
     </div>
     <div id="bindRoleTitleGroup" class="form-group">
@@ -115,6 +120,7 @@
 
   <!-- 主畫面 -->
   <div id="mainView" class="hidden">
+    <!-- 頂部身分卡片 -->
     <div class="card">
       <div class="user-bar">
         <div>
@@ -124,25 +130,30 @@
         <span id="displayRoleBadge" class="badge badge-green"></span>
       </div>
 
-      <!-- 特休假餘額顯示 -->
-      <div id="annualLeaveBar" class="annual-bar"></div>
+      <!-- 隊員特休假餘額顯示 -->
+      <div id="annualLeaveBar" class="annual-bar hidden"></div>
 
-      <!-- 班長/人事/領班 專屬代填區塊 -->
-      <div id="proxyBox" class="form-group hidden" style="margin-top:10px; padding-top:10px; border-top:1px dashed #ccc;">
-        <label style="color:var(--warn);">🔧 管理員／代填模式（可切換代填對象，無視3天與人數限制）</label>
+      <!-- 人事專屬：切換成為任意隊員操作 -->
+      <div id="hrProxyBox" class="form-group hidden" style="margin-top:10px; padding-top:10px; border-top:1px dashed #ccc;">
+        <label style="color:var(--warn);">🔧 人事代操作模式（選擇任意隊員身分執行所有操作）</label>
         <select id="proxySelect" onchange="onProxyChange()"></select>
+      </div>
+
+      <!-- 人事正在代理隊員時的提示條 -->
+      <div id="actingBanner" class="acting-banner hidden">
+        <span id="actingBannerText"></span>
+        <button class="btn-small" onclick="exitProxyMode()">返回人事簽核</button>
       </div>
     </div>
 
-    <!-- 分頁按鈕 -->
-    <div class="tabs">
+    <!-- 隊員分頁按鈕（一般隊員，或人事切換成隊員身分時顯示） -->
+    <div id="memberTabs" class="tabs hidden">
       <button class="tab-btn active" id="tabApplyBtn" onclick="switchTab('apply')">📅 我要請假</button>
       <button class="tab-btn" id="tabHistoryBtn" onclick="switchTab('history')">📋 我的假單</button>
-      <button class="tab-btn hidden" id="tabReviewBtn" onclick="switchTab('review')">✅ 特例簽核</button>
     </div>
 
-    <!-- 分頁 1：行事曆訂位 + 假單填寫 -->
-    <div id="applySection">
+    <!-- 隊員分頁 1：行事曆訂位 + 假單填寫 -->
+    <div id="applySection" class="hidden">
       <div class="card">
         <div class="cal-header">
           <button onclick="changeMonth(-1)">◀ 上個月</button>
@@ -177,27 +188,17 @@
 
         <div class="form-group">
           <label>請假時段 *</label>
-          <select id="periodSelect" onchange="validateForm()">
-            <option value="全天">全天（佔上午+下午 / 扣補休8小時）</option>
-            <option value="上午">上午（佔上午 / 扣補休4小時）</option>
-            <option value="下午">下午（佔下午 / 扣補休4小時）</option>
-            <option value="晚上">晚上（夜班半天 / 扣補休4小時）</option>
+          <select id="periodSelect" onchange="onDateOrPeriodChange()">
+            <option value="全天">全天</option>
+            <option value="上午">上午</option>
+            <option value="下午">下午</option>
+            <option value="晚上">晚上</option>
           </select>
         </div>
 
         <div class="form-group">
           <label>請假類別 *</label>
-          <select id="leaveTypeSelect" onchange="onLeaveTypeChange()">
-            <option value="">-- 請選擇假別（必填）--</option>
-            <option value="特休假">特休假</option>
-            <option value="補休">補休</option>
-            <option value="事假">事假</option>
-            <option value="病假">病假</option>
-            <option value="公假">公假</option>
-            <option value="婚假">婚假</option>
-            <option value="喪假">喪假</option>
-            <option value="其他">其他</option>
-          </select>
+          <select id="leaveTypeSelect" onchange="onLeaveTypeChange()"></select>
         </div>
 
         <div id="compLeaveGroup" class="form-group hidden">
@@ -208,8 +209,8 @@
         <div class="form-group">
           <label>是否出國</label>
           <select id="isAbroadSelect" onchange="onAbroadChange()">
-            <option value="否">否（非出國）</option>
-            <option value="是">是（出國）</option>
+            <option value="否">否</option>
+            <option value="是">是</option>
           </select>
         </div>
 
@@ -227,15 +228,16 @@
       </div>
     </div>
 
-    <!-- 分頁 2：我的假單與銷假 -->
+    <!-- 隊員分頁 2：我的假單與銷假 -->
     <div id="historySection" class="card hidden">
       <h2>近期假單紀錄（最新 20 筆）</h2>
+      <p style="font-size:12px; color:#666; margin-top:0;">※ 隊員須於請假日期 1 天前操作銷假。</p>
       <div id="myLeavesList"></div>
     </div>
 
-    <!-- 分頁 3：特例簽核（僅人事、領班、系統管理員可見） -->
+    <!-- 管理簽核區塊（人事預設畫面、領班專屬畫面） -->
     <div id="reviewSection" class="card hidden">
-      <h2>待處理特例／臨時請假申請</h2>
+      <h2 id="reviewTitle">待處理特例／臨時請假申請</h2>
       <div id="specialLeavesList"></div>
     </div>
   </div>
@@ -245,12 +247,14 @@
   const GAS_URL = 'https://script.google.com/macros/s/AKfycbxdem58PUDHtyIS7nmVhKTJsdCE9Kb4UxQ6FxzLMGAcoMau3kjG8P3RRiJDb3Ti01uIgQ/exec';
 
   let currentUid = '';
+  let currentTab = 'apply';
   let state = {
     year: new Date().getFullYear(),
     month: new Date().getMonth() + 1,
     targetName: '',
-    isGodMode: false,
-    canReviewSpecial: false,
+    isHR: false,
+    isForeman: false,
+    isActingAsMember: false,
     user: null,
     activeUser: null,
     annualLeave: { total: 0, used: 0, remaining: 0 },
@@ -285,9 +289,9 @@
     return await res.json();
   }
 
-  function onBindShiftGroupChange() {
-    const val = document.getElementById('bindShiftGroup').value;
-    const isAdmin = val.startsWith('管理|');
+  function onBindShiftChange() {
+    const val = document.getElementById('bindShift').value;
+    const isAdmin = (val === '人事' || val === '領班');
     document.getElementById('bindRoleTitleGroup').classList.toggle('hidden', isAdmin);
   }
 
@@ -317,68 +321,87 @@
 
     state.user = data.user;
     state.activeUser = data.activeUser;
-    state.isGodMode = data.isGodMode;
-    state.canReviewSpecial = data.canReviewSpecial;
+    state.isHR = data.isHR;
+    state.isForeman = data.isForeman;
+    state.isActingAsMember = data.isActingAsMember;
     state.annualLeave = data.annualLeave || { total: 0, used: 0, remaining: 0 };
     state.dailyQuota = data.dailyQuota || {};
     state.compLeaves = data.compLeaves || [];
     state.myLeaves = data.myLeaves || [];
     state.specialLeaves = data.specialLeaves || [];
 
-    const empSuffix = state.activeUser.empId ? `（${state.activeUser.empId}）` : '';
-    document.getElementById('displayUserName').textContent = `${state.activeUser.name}${empSuffix}`;
-    document.getElementById('displayUserMeta').textContent = `${state.activeUser.shift}-${state.activeUser.group} / ${state.activeUser.roleTitle}`;
+    // 更新頂部資訊列
+    const showUser = state.isActingAsMember ? state.activeUser : state.user;
+    const empSuffix = showUser.empId ? `（${showUser.empId}）` : '';
+    document.getElementById('displayUserName').textContent = `${showUser.name}${empSuffix}`;
+    document.getElementById('displayUserMeta').textContent = `${showUser.shift} / ${showUser.roleTitle}`;
     document.getElementById('displayRoleBadge').textContent = state.user.role || '隊員';
 
-    // 顯示特休餘額
-    const al = state.annualLeave;
-    document.getElementById('annualLeaveBar').textContent =
-      `🌴 特休假剩餘：${al.remaining} 天（年度總計 ${al.total} 天 ／ 已請 ${al.used} 天）`;
-
-    const reviewTabBtn = document.getElementById('tabReviewBtn');
-    if (state.canReviewSpecial) {
-      reviewTabBtn.classList.remove('hidden');
-      reviewTabBtn.textContent = `✅ 特例簽核 (${state.specialLeaves.length})`;
-    } else {
-      reviewTabBtn.classList.add('hidden');
-    }
-
-    if (state.isGodMode) {
-      const proxyBox = document.getElementById('proxyBox');
+    // 人事代操作下拉選單
+    const hrProxyBox = document.getElementById('hrProxyBox');
+    const actingBanner = document.getElementById('actingBanner');
+    if (state.isHR) {
+      hrProxyBox.classList.remove('hidden');
       const sel = document.getElementById('proxySelect');
-      proxyBox.classList.remove('hidden');
-      if (sel.options.length === 0) {
-        data.proxyList.forEach(u => {
-          const opt = document.createElement('option');
-          opt.value = u.name;
-          const empPrefix = u.empId ? `${u.empId} ` : '';
-          const tag = u.needProxy === '是' ? ' [需代填]' : '';
-          opt.textContent = `${empPrefix}${u.name} (${u.shift}-${u.group}-${u.roleTitle})${tag}`;
-          sel.appendChild(opt);
-        });
+      sel.innerHTML = '<option value="">-- 保持人事管理模式（檢視特例簽核）--</option>';
+      (data.proxyList || []).forEach(u => {
+        const opt = document.createElement('option');
+        opt.value = u.name;
+        const empPrefix = u.empId ? `${u.empId} ` : '';
+        const tag = u.needProxy === '是' ? ' [需代填]' : '';
+        opt.textContent = `${empPrefix}${u.name} (${u.shift}-${u.roleTitle})${tag}`;
+        sel.appendChild(opt);
+      });
+      sel.value = state.targetName || '';
+
+      if (state.isActingAsMember) {
+        actingBanner.classList.remove('hidden');
+        document.getElementById('actingBannerText').textContent = `目前正以【${state.activeUser.name}】身分進行操作`;
+      } else {
+        actingBanner.classList.add('hidden');
       }
-      sel.value = state.activeUser.name;
+    } else {
+      hrProxyBox.classList.add('hidden');
+      actingBanner.classList.add('hidden');
     }
 
-    renderCalendar();
-    renderCompLeaves();
-    renderMyLeaves();
-    renderSpecialLeaves();
-    renderSelectedChips();
-    validateForm();
+    // 依角色決定顯示哪個主視圖
+    const showMemberUI = (!state.isHR && !state.isForeman) || state.isActingAsMember;
+    const showReviewUI = (state.isForeman) || (state.isHR && !state.isActingAsMember);
+
+    document.getElementById('annualLeaveBar').classList.toggle('hidden', !showMemberUI);
+    document.getElementById('memberTabs').classList.toggle('hidden', !showMemberUI);
+    document.getElementById('reviewSection').classList.toggle('hidden', !showReviewUI);
+
+    if (showMemberUI) {
+      const al = state.annualLeave;
+      document.getElementById('annualLeaveBar').textContent =
+        `🌴 特休假剩餘：${al.remaining} 天（總計 ${al.total} 天 ／ 已請 ${al.used} 天）`;
+      switchTab(currentTab);
+      renderCalendar();
+      renderSelectedChips();
+      updateLeaveTypeOptions();
+      renderMyLeaves();
+      validateForm();
+    } else {
+      document.getElementById('applySection').classList.add('hidden');
+      document.getElementById('historySection').classList.add('hidden');
+      document.getElementById('reviewTitle').textContent = state.isForeman
+        ? `待領班核章申請（共 ${state.specialLeaves.length} 筆）`
+        : `待處理特例／臨時請假申請（共 ${state.specialLeaves.length} 筆）`;
+      renderSpecialLeaves();
+    }
   }
 
   async function submitBind() {
     const name = document.getElementById('bindName').value.trim();
-    const shiftGroup = document.getElementById('bindShiftGroup').value;
-    const isAdmin = shiftGroup.startsWith('管理|');
+    const shift = document.getElementById('bindShift').value;
+    const isAdmin = (shift === '人事' || shift === '領班');
     const roleTitle = isAdmin ? '管理人員' : document.getElementById('bindRoleTitle').value;
 
-    if (!name || !shiftGroup || !roleTitle) {
+    if (!name || !shift || !roleTitle) {
       return Swal.fire('提醒', '請完整填寫姓名並選擇所屬班別與職務', 'warning');
     }
-
-    const [shift, group] = shiftGroup.split('|');
 
     Swal.fire({ title: '註冊綁定中...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
     const res = await callGas({
@@ -386,7 +409,6 @@
       uid: currentUid,
       name,
       shift,
-      group,
       roleTitle
     });
     if (res.status === 'success') {
@@ -399,6 +421,13 @@
 
   function onProxyChange() {
     state.targetName = document.getElementById('proxySelect').value;
+    state.selectedDates = [];
+    currentTab = 'apply';
+    loadInitData();
+  }
+
+  function exitProxyMode() {
+    state.targetName = '';
     state.selectedDates = [];
     loadInitData();
   }
@@ -423,7 +452,7 @@
     const isPast = diffDays < 0;
     const isTemp = diffDays >= 0 && diffDays <= 3;
     const isFull = q.am <= 0 && q.pm <= 0;
-    return { isPast, isTemp, isFull, q };
+    return { isPast, isTemp, isFull, diffDays, q };
   }
 
   function renderCalendar() {
@@ -448,15 +477,15 @@
       cell.className = 'cal-day';
 
       let tagText = `上${q.am} 下${q.pm}`;
-      if (isPast && !state.isGodMode) {
+      if (isPast && !state.isHR) {
         cell.classList.add('past');
         tagText = '-';
       } else if (isFull) {
         cell.classList.add('full');
-        tagText = state.isGodMode ? '滿(特權)' : '滿/特例';
+        tagText = state.isHR ? '滿(人事)' : '滿/特例';
       } else if (isTemp) {
         cell.classList.add('special');
-        tagText = state.isGodMode ? `上${q.am}下${q.pm}` : '3日特例';
+        tagText = state.isHR ? `上${q.am}下${q.pm}` : '3日特例';
       } else {
         cell.classList.add('avail');
       }
@@ -467,7 +496,7 @@
 
       cell.innerHTML = `<div class="day-num">${d}</div><div class="day-tag">${tagText}</div>`;
 
-      if (!isPast || state.isGodMode) {
+      if (!isPast || state.isHR) {
         cell.onclick = () => toggleDate(dateStr);
       }
       grid.appendChild(cell);
@@ -481,7 +510,51 @@
     state.selectedDates.sort();
     renderCalendar();
     renderSelectedChips();
+    onDateOrPeriodChange();
+  }
+
+  function onDateOrPeriodChange() {
+    updateLeaveTypeOptions();
     validateForm();
+  }
+
+  // 動態過濾假別選單：特休或補休餘額不足時直接隱藏該選項
+  function updateLeaveTypeOptions() {
+    const sel = document.getElementById('leaveTypeSelect');
+    const prevVal = sel.value;
+    const period = document.getElementById('periodSelect').value;
+    const count = Math.max(1, state.selectedDates.length);
+    const neededDays = count * (period === '全天' ? 1 : 0.5);
+    const neededHours = count * (period === '全天' ? 8 : 4);
+
+    const hasEnoughAnnual = state.annualLeave.remaining >= neededDays && state.annualLeave.remaining > 0;
+    const eligibleComps = state.compLeaves.filter(c => c.remainingHours >= neededHours);
+    const hasEnoughComp = eligibleComps.length > 0;
+
+    const options = [{ val: '', text: '-- 請選擇假別（必填）--' }];
+    if (hasEnoughAnnual) options.push({ val: '特休假', text: '特休假' });
+    if (hasEnoughComp) options.push({ val: '補休', text: '補休' });
+    ['事假', '病假', '公假', '婚假', '喪假', '其他'].forEach(t => options.push({ val: t, text: t }));
+
+    sel.innerHTML = options.map(o => `<option value="${o.val}">${o.text}</option>`).join('');
+    if (options.some(o => o.val === prevVal)) {
+      sel.value = prevVal;
+    } else {
+      sel.value = '';
+    }
+
+    // 同步更新可用的補休下拉選單
+    const compSel = document.getElementById('compLeaveSelect');
+    const prevComp = compSel.value;
+    if (eligibleComps.length === 0) {
+      compSel.innerHTML = '<option value="">目前無符合時數的補休額度</option>';
+    } else {
+      compSel.innerHTML = '<option value="">-- 請選擇要扣除的補休 --</option>' +
+        eligibleComps.map(c => `<option value="${c.date}">${c.date} 產生（剩餘 ${c.remainingHours} 小時）</option>`).join('');
+      if (eligibleComps.some(c => c.date === prevComp)) compSel.value = prevComp;
+    }
+
+    document.getElementById('compLeaveGroup').classList.toggle('hidden', sel.value !== '補休');
   }
 
   function renderSelectedChips() {
@@ -496,28 +569,11 @@
       `<div class="chip">${d} <span onclick="toggleDate('${d}')">✕</span></div>`
     ).join('');
 
-    const hasSpecial = !state.isGodMode && state.selectedDates.some(d => {
+    const hasSpecial = !state.isHR && state.selectedDates.some(d => {
       const s = getDateStatus(d);
       return s.isTemp || s.isFull;
     });
     document.getElementById('specialAlert').style.display = hasSpecial ? 'block' : 'none';
-  }
-
-  function renderCompLeaves() {
-    const sel = document.getElementById('compLeaveSelect');
-    sel.innerHTML = '';
-    if (state.compLeaves.length === 0) {
-      sel.innerHTML = '<option value="">目前無可用補休額度</option>';
-      return;
-    }
-    sel.innerHTML = '<option value="">-- 請選擇要扣除的補休 --</option>';
-    state.compLeaves.forEach(c => {
-      const opt = document.createElement('option');
-      opt.value = c.id;
-      opt.dataset.date = c.date;
-      opt.textContent = `${c.date} 產生（剩餘 ${c.remainingHours} 小時）`;
-      sel.appendChild(opt);
-    });
   }
 
   function onLeaveTypeChange() {
@@ -535,12 +591,12 @@
   function validateForm() {
     const btn = document.getElementById('submitBtn');
     const leaveType = document.getElementById('leaveTypeSelect').value;
-    const compId = document.getElementById('compLeaveSelect').value;
+    const compDate = document.getElementById('compLeaveSelect').value;
     const isAbroad = document.getElementById('isAbroadSelect').value;
     const abroadPlace = document.getElementById('abroadPlaceInput').value.trim();
     const reason = document.getElementById('reasonInput').value.trim();
 
-    const hasSpecial = !state.isGodMode && state.selectedDates.some(d => {
+    const hasSpecial = !state.isHR && state.selectedDates.some(d => {
       const s = getDateStatus(d);
       return s.isTemp || s.isFull;
     });
@@ -548,7 +604,7 @@
     let valid = true;
     if (state.selectedDates.length === 0) valid = false;
     if (!leaveType) valid = false;
-    if (leaveType === '補休' && !compId) valid = false;
+    if (leaveType === '補休' && !compDate) valid = false;
     if (isAbroad === '是' && !abroadPlace) valid = false;
     if ((leaveType !== '特休假' || hasSpecial) && !reason) valid = false;
 
@@ -556,9 +612,6 @@
   }
 
   async function submitLeave() {
-    const compSel = document.getElementById('compLeaveSelect');
-    const compOpt = compSel.options[compSel.selectedIndex];
-
     const payload = {
       action: 'submitLeave',
       uid: currentUid,
@@ -566,8 +619,7 @@
       dates: state.selectedDates,
       period: document.getElementById('periodSelect').value,
       leaveType: document.getElementById('leaveTypeSelect').value,
-      compLeaveId: compSel.value || '',
-      compLeaveDate: (compOpt && compOpt.dataset.date) ? compOpt.dataset.date : '',
+      compLeaveDate: document.getElementById('compLeaveSelect').value || '',
       isAbroad: document.getElementById('isAbroadSelect').value,
       abroadPlace: document.getElementById('abroadPlaceInput').value.trim(),
       reason: document.getElementById('reasonInput').value.trim()
@@ -576,20 +628,28 @@
     Swal.fire({ title: '資料送出中...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
     const res = await callGas(payload);
 
-    if (res.status === 'success' || res.status === 'special_submitted') {
-      await Swal.fire(
-        res.status === 'special_submitted' ? '已送出特例申請' : '請假成功',
-        res.message,
-        res.status === 'special_submitted' ? 'info' : 'success'
-      );
-      state.selectedDates = [];
-      document.getElementById('leaveTypeSelect').value = '';
-      document.getElementById('reasonInput').value = '';
-      onLeaveTypeChange();
-      await loadInitData();
+    if (res.status === 'special_submitted') {
+      await Swal.fire({
+        icon: 'warning',
+        title: '已送出特例請假申請',
+        html: `${res.message}<br><br><strong style="color:#c62828;">⚠️ 請務必另以 LINE 訊息通知【人事承辦】與【領班】進行簽核！</strong>`,
+        confirmButtonText: '我知道了'
+      });
+      resetFormAndReload();
+    } else if (res.status === 'success') {
+      await Swal.fire('請假成功', res.message, 'success');
+      resetFormAndReload();
     } else {
       Swal.fire('申請失敗', res.message || '發生錯誤', 'error');
     }
+  }
+
+  async function resetFormAndReload() {
+    state.selectedDates = [];
+    document.getElementById('leaveTypeSelect').value = '';
+    document.getElementById('reasonInput').value = '';
+    onLeaveTypeChange();
+    await loadInitData();
   }
 
   function renderMyLeaves() {
@@ -599,8 +659,16 @@
       return;
     }
     container.innerHTML = state.myLeaves.map(l => {
-      const canCancel = !l.status.includes('已銷假');
-      const badgeCls = l.status.includes('銷假') ? 'badge-red' : (l.status.includes('待排') ? 'badge-orange' : 'badge-green');
+      const isCancelled = l.status.includes('已銷假');
+      const { diffDays } = getDateStatus(l.date);
+      const canCancel = !isCancelled && (state.isHR || diffDays >= 1);
+      const badgeCls = isCancelled ? 'badge-green' : (l.status.includes('待排') ? 'badge-orange' : 'badge-blue');
+      const actionHtml = isCancelled
+        ? ''
+        : (canCancel
+            ? `<button class="btn-cancel" onclick="cancelLeave(${l.rowIndex},'${l.applyTime}','${l.name}','${l.date}')">銷假</button>`
+            : `<span style="font-size:11px; color:#999;">逾銷假期限</span>`);
+
       return `
         <div class="leave-item">
           <div>
@@ -608,7 +676,7 @@
             <span class="badge ${badgeCls}">${l.status}</span>
             <span style="font-size:12px; color:#555;">代班：${l.substitute || '尚未排定'}</span>
           </div>
-          ${canCancel ? `<button class="btn-cancel" onclick="cancelLeave('${l.leaveId}','${l.date}')">銷假</button>` : ''}
+          ${actionHtml}
         </div>
       `;
     }).join('');
@@ -617,7 +685,7 @@
   function renderSpecialLeaves() {
     const container = document.getElementById('specialLeavesList');
     if (state.specialLeaves.length === 0) {
-      container.innerHTML = '<p style="color:#888; font-size:14px;">目前無待審核的特例／臨時請假申請</p>';
+      container.innerHTML = '<p style="color:#888; font-size:14px;">目前無待簽核的特例／臨時請假申請</p>';
       return;
     }
     const role = state.user.role;
@@ -625,28 +693,31 @@
       let actionsHtml = '';
       if ((role === '人事' || role === '系統管理員') && item.hrStatus === '待人事確認') {
         actionsHtml += `
-          <button class="btn-approve" onclick="reviewSpecial('${item.reqId}','hr','approve')">人事確認同意</button>
-          <button class="btn-reject" onclick="reviewSpecial('${item.reqId}','hr','reject')">駁回</button>
+          <button class="btn-approve" onclick="reviewSpecial(${item.rowIndex},'${item.applyTime}','${item.name}','${item.date}','hr','approve')">人事確認並送領班</button>
+          <button class="btn-reject" onclick="reviewSpecial(${item.rowIndex},'${item.applyTime}','${item.name}','${item.date}','hr','reject')">駁回</button>
         `;
       }
       if ((role === '領班' || role === '系統管理員') && item.hrStatus === '已確認' && item.foremanStatus === '待領班核章') {
         actionsHtml += `
-          <button class="btn-approve" onclick="reviewSpecial('${item.reqId}','foreman','approve')">領班核章並轉入假單</button>
-          <button class="btn-reject" onclick="reviewSpecial('${item.reqId}','foreman','reject')">駁回</button>
+          <button class="btn-approve" onclick="reviewSpecial(${item.rowIndex},'${item.applyTime}','${item.name}','${item.date}','foreman','approve')">領班核章並轉入假單</button>
+          <button class="btn-reject" onclick="reviewSpecial(${item.rowIndex},'${item.applyTime}','${item.name}','${item.date}','foreman','reject')">駁回</button>
         `;
       }
       if (!actionsHtml) {
-        actionsHtml = `<span style="font-size:12px; color:#888;">等候上一關或領班處理中</span>`;
+        actionsHtml = `<span style="font-size:12px; color:#888;">已送交領班，等候核章中</span>`;
       }
 
       return `
         <div class="special-card">
-          <div><strong>${item.name}</strong>（${item.shift}-${item.group}-${item.roleTitle}）</div>
+          <div><strong>${item.name}</strong>（${item.shift} / ${item.roleTitle}）</div>
           <div style="font-size:13px; margin:4px 0;">
             📅 ${item.date}（${item.period}）｜${item.leaveType}
             <span class="badge badge-orange">${item.specialType}</span>
           </div>
           <div style="font-size:13px; color:#444;">事由：${item.reason || '無'}</div>
+          <div class="quota-pill">
+            📊 該班組當日剩餘休假額度：上午 <strong>${item.remainAm}</strong> 人 ／ 下午 <strong>${item.remainPm}</strong> 人（上限 ${item.quotaLimit} 人）
+          </div>
           <div style="font-size:12px; margin-top:6px;">
             人事：<span class="badge ${item.hrStatus === '已確認' ? 'badge-green' : 'badge-orange'}">${item.hrStatus}</span>
             領班：<span class="badge ${item.foremanStatus === '已核章' ? 'badge-green' : 'badge-orange'}">${item.foremanStatus}</span>
@@ -657,9 +728,9 @@
     }).join('');
   }
 
-  async function reviewSpecial(reqId, stage, decision) {
+  async function reviewSpecial(rowIndex, applyTime, name, date, stage, decision) {
     const label = decision === 'approve'
-      ? (stage === 'hr' ? '確定通過人事確認？' : '確定領班核章並正式轉入假單總表？')
+      ? (stage === 'hr' ? '確定通過人事確認並送交領班？' : '確定領班核章並正式轉入假單總表？')
       : '確定要駁回此筆申請？';
 
     const ok = await Swal.fire({
@@ -672,7 +743,7 @@
     if (!ok.isConfirmed) return;
 
     Swal.fire({ title: '簽核處理中...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-    const res = await callGas({ action: 'reviewSpecial', uid: currentUid, reqId, stage, decision });
+    const res = await callGas({ action: 'reviewSpecial', uid: currentUid, rowIndex, applyTime, name, date, stage, decision });
     if (res.status === 'success') {
       await Swal.fire('處理完成', res.message, 'success');
       await loadInitData();
@@ -681,10 +752,10 @@
     }
   }
 
-  async function cancelLeave(leaveId, dateStr) {
+  async function cancelLeave(rowIndex, applyTime, name, date) {
     const ok = await Swal.fire({
       title: '確定要銷假嗎？',
-      text: `將取消 ${dateStr} 的請假，若為補休將自動退還時數。`,
+      text: `將取消 ${date} 的請假，若為補休將自動退還時數。`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: '確定銷假',
@@ -693,7 +764,7 @@
     if (!ok.isConfirmed) return;
 
     Swal.fire({ title: '處理中...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-    const res = await callGas({ action: 'cancelLeave', leaveId });
+    const res = await callGas({ action: 'cancelLeave', uid: currentUid, rowIndex, applyTime, name, date });
     if (res.status === 'success') {
       await Swal.fire('銷假完成', res.message, 'success');
       await loadInitData();
@@ -703,12 +774,11 @@
   }
 
   function switchTab(tab) {
+    currentTab = tab;
     document.getElementById('applySection').classList.toggle('hidden', tab !== 'apply');
     document.getElementById('historySection').classList.toggle('hidden', tab !== 'history');
-    document.getElementById('reviewSection').classList.toggle('hidden', tab !== 'review');
     document.getElementById('tabApplyBtn').classList.toggle('active', tab === 'apply');
     document.getElementById('tabHistoryBtn').classList.toggle('active', tab === 'history');
-    document.getElementById('tabReviewBtn').classList.toggle('active', tab === 'review');
   }
 </script>
 </body>
