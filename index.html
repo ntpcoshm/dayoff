@@ -79,15 +79,35 @@
     <p>系統連線與身分驗證中，請稍候...</p>
   </div>
 
-  <!-- 初次綁定畫面（僅需姓名） -->
+  <!-- 初次綁定／自助註冊畫面（班別與組別合併為單一選單） -->
   <div id="bindView" class="card hidden">
-    <h2>隊員身分初次綁定</h2>
-    <p style="font-size:13px; color:#555;">請輸入與區隊名冊相符的真實姓名，綁定後下次免再輸入。</p>
+    <h2>隊員身分註冊與綁定</h2>
+    <p style="font-size:13px; color:#555;">請輸入真實姓名並選擇所屬班別與職務，送出後將自動寫入隊員名冊，下次免再輸入。</p>
     <div class="form-group">
-      <label>姓名</label>
+      <label>姓名 *</label>
       <input type="text" id="bindName" placeholder="請輸入真實姓名">
     </div>
-    <button class="btn-submit" onclick="submitBind()">確認綁定</button>
+    <div class="form-group">
+      <label>所屬班別 *</label>
+      <select id="bindShiftGroup">
+        <option value="">-- 請選擇所屬班別 --</option>
+        <option value="日班|掃街班">日班 - 掃街班</option>
+        <option value="日班|定點收運">日班 - 定點收運</option>
+        <option value="日班|機動">日班 - 機動</option>
+        <option value="日班|資收班">日班 - 資收班</option>
+        <option value="夜班|清運班">夜班 - 清運班</option>
+        <option value="夜班|廚餘班">夜班 - 廚餘班</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>職務 *</label>
+      <select id="bindRoleTitle">
+        <option value="">-- 請選擇職務 --</option>
+        <option value="司機">司機</option>
+        <option value="隨車員">隨車員</option>
+      </select>
+    </div>
+    <button class="btn-submit" onclick="submitBind()">確認註冊並綁定</button>
   </div>
 
   <!-- 主畫面 -->
@@ -293,10 +313,9 @@
 
     const empSuffix = state.activeUser.empId ? `（${state.activeUser.empId}）` : '';
     document.getElementById('displayUserName').textContent = `${state.activeUser.name}${empSuffix}`;
-    document.getElementById('displayUserMeta').textContent = `${state.activeUser.shift} / ${state.activeUser.group} / ${state.activeUser.roleTitle}`;
+    document.getElementById('displayUserMeta').textContent = `${state.activeUser.shift}-${state.activeUser.group} / ${state.activeUser.roleTitle}`;
     document.getElementById('displayRoleBadge').textContent = state.user.role || '隊員';
 
-    // 顯示特例簽核分頁（僅限人事、領班、系統管理員）
     const reviewTabBtn = document.getElementById('tabReviewBtn');
     if (state.canReviewSpecial) {
       reviewTabBtn.classList.remove('hidden');
@@ -332,12 +351,26 @@
 
   async function submitBind() {
     const name = document.getElementById('bindName').value.trim();
-    if (!name) return Swal.fire('提醒', '請填寫真實姓名', 'warning');
+    const shiftGroup = document.getElementById('bindShiftGroup').value;
+    const roleTitle = document.getElementById('bindRoleTitle').value;
 
-    Swal.fire({ title: '綁定中...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-    const res = await callGas({ action: 'bindUser', uid: currentUid, name });
+    if (!name || !shiftGroup || !roleTitle) {
+      return Swal.fire('提醒', '請完整填寫姓名並選擇所屬班別與職務', 'warning');
+    }
+
+    const [shift, group] = shiftGroup.split('|');
+
+    Swal.fire({ title: '註冊綁定中...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    const res = await callGas({
+      action: 'bindUser',
+      uid: currentUid,
+      name,
+      shift,
+      group,
+      roleTitle
+    });
     if (res.status === 'success') {
-      await Swal.fire('綁定成功', '歡迎使用電子化請假系統', 'success');
+      await Swal.fire('綁定成功', res.message || '歡迎使用電子化請假系統', 'success');
       await loadInitData();
     } else {
       Swal.fire('綁定失敗', res.message, 'error');
